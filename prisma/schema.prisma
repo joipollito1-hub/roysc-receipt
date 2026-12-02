@@ -1,0 +1,76 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OPERATOR") // ADMIN | OPERATOR
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Trip {
+  id             String        @id @default(cuid())
+  date           DateTime
+  buyer          String
+  title          String
+  destination    String        @default("Lima")
+  amountGiven    Float
+  source         String        @default("EXTERNO") // CAJA | EXTERNO
+  returnedAmount Float         @default(0)
+  returnedMethod String        @default("NINGUNO") // EFECTIVO | YAPE | NINGUNO
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  receipts       Receipt[]
+  expenses       TripExpense[]
+
+  @@index([date])
+  @@index([source])
+}
+
+model Receipt {
+  id            String   @id @default(cuid())
+  tripId        String?
+  date          DateTime
+  receiptNumber String
+  supplier      String
+  amount        Float
+  source        String   @default("EXTERNO") // CAJA | EXTERNO
+  imageData     String?
+  photoStatus   String   @default("NONE") // NONE | CLOUD_PENDING | SAVED_ON_PC
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  trip          Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@index([tripId])
+}
+
+model TripExpense {
+  id        String   @id @default(cuid())
+  tripId    String
+  date      DateTime
+  category  String   // Pasajes | Comida | Movilidad | Flete / Carga | Otros
+  amount    Float
+  notes     String?
+  createdAt DateTime @default(now())
+
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([date])
+}

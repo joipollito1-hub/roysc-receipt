@@ -1,0 +1,94 @@
+{
+  "name": "roysc-receipt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roysc Receipt — Purchases, Trips & Receipts Control",
+  "main": "electron/main.js",
+  "author": "Roysc",
+  "scripts": {
+    "dev": "next dev -p 3090",
+    "build": "next build && node scripts/copy-standalone.js",
+    "start": "next start -p 3090",
+    "postinstall": "prisma generate",
+    "electron:build": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "electron-updater": "^6.3.9",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "next": "14.2.16",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.15.4"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "electron": "^32.3.3",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "com.roysc.receipt",
+    "productName": "Roysc Receipt",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "next.config.mjs",
+      "!node_modules/.cache/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "prisma",
+        "to": "app/prisma",
+        "filter": ["**/*", "!*.db", "!*.db-*"]
+      },
+      {
+        "from": ".next/standalone",
+        "to": "app/.next/standalone"
+      },
+      {
+        "from": ".next/static",
+        "to": "app/.next/standalone/.next/static"
+      },
+      {
+        "from": "public",
+        "to": "app/.next/standalone/public"
+      }
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/prisma/**/*",
+      "**/@prisma/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Roysc-Receipt-${version}-${arch}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "joipollito1-hub",
+        "repo": "roysc-receipt"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}
