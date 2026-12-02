@@ -42,7 +42,7 @@ export function NavShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1680px] 2xl:max-w-[1840px] px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white flex items-center justify-center shadow-sm">
               <Receipt className="w-4 h-4" />
@@ -107,7 +107,7 @@ export function NavShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 pb-24 md:pb-8">
+      <main className="flex-1 mx-auto w-full max-w-[1680px] 2xl:max-w-[1840px] px-4 sm:px-6 lg:px-8 xl:px-10 py-6 pb-24 md:pb-8">
         {children}
       </main>
 

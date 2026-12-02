@@ -170,18 +170,20 @@ function setupAutoUpdater() {
   if (!app.isPackaged || !autoUpdater) return
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true
-  autoUpdater.on("update-downloaded", async (info) => {
-    const res = await dialog.showMessageBox(mainWindow || undefined, {
-      type: "info",
-      title: "Actualización disponible",
-      message: `Roysc Receipt v${info.version} está lista para instalar.`,
-      buttons: ["Reiniciar e instalar", "Más tarde"],
-      defaultId: 0,
-    })
-    if (res.response === 0) autoUpdater.quitAndInstall(false, true)
+  autoUpdater.on("error", (err) => {
+    console.warn("[updater] error:", err?.message || err)
   })
-  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 6000)
-  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 4 * 60 * 60 * 1000)
+  autoUpdater.on("update-downloaded", () => {
+    setTimeout(() => {
+      try {
+        autoUpdater.quitAndInstall(true, true)
+      } catch (err) {
+        console.warn("[updater] quitAndInstall error:", err?.message || err)
+      }
+    }, 1500)
+  })
+  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 3000)
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 2 * 60 * 60 * 1000)
 }
 
 async function createWindow() {
