@@ -37,6 +37,16 @@ function getAppDataDir() {
 function ensureEnv() {
   const dataDir = getAppDataDir()
   const dbFile = path.join(dataDir, "roysc-receipt.db")
+  if (!fs.existsSync(dbFile) || fs.statSync(dbFile).size === 0) {
+    const templateCandidates = [
+      path.join(process.resourcesPath, "app", "prisma", "template.db"),
+      path.join(__dirname, "..", "prisma", "template.db"),
+    ]
+    const templateDb = templateCandidates.find((p) => fs.existsSync(p))
+    if (templateDb) {
+      fs.copyFileSync(templateDb, dbFile)
+    }
+  }
   const dbPath = dbFile.replace(/\\/g, "/")
   process.env.DATABASE_URL = process.env.DATABASE_URL || `file:${dbPath}`
   process.env.ROYSC_DATA_DIR = app.getPath("userData")
@@ -126,13 +136,34 @@ async function startServer() {
     : path.join(__dirname, "..", ".next", "standalone")
 
   const serverJs = path.join(standaloneDir, "server.js")
+  if (!fs.existsSync(serverJs)) {
+    throw new Error(`No se encontró server.js en ${serverJs}`)
+  }
+
+  let serverLogs = ""
   serverProcess = spawn(process.execPath, [serverJs], {
     cwd: standaloneDir,
     env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", PORT: String(appPort), HOSTNAME: "127.0.0.1" },
     stdio: "pipe",
     windowsHide: true,
   })
-  await waitForServer(appPort)
+  serverProcess.stderr?.on("data", (chunk) => {
+    serverLogs = (serverLogs + chunk.toString()).slice(-3000)
+  })
+  serverProcess.stdout?.on("data", (chunk) => {
+    serverLogs = (serverLogs + chunk.toString()).slice(-3000)
+  })
+  serverProcess.once("exit", (code) => {
+    if (code !== null && code !== 0) {
+      serverLogs = `${serverLogs}\n[exit code ${code}]`
+    }
+  })
+
+  try {
+    await waitForServer(appPort)
+  } catch (err) {
+    throw new Error(`${err.message}\n\n${serverLogs}`.trim())
+  }
 }
 
 function setupAutoUpdater() {
@@ -179,11 +210,20 @@ async function createWindow() {
 }
 
 app.whenReady().then(async () => {
-  ensureEnv()
-  await runPrismaInit()
-  await startServer()
-  await createWindow()
-  setupAutoUpdater()
+  try {
+    ensureEnv()
+    await runPrismaInit()
+    await startServer()
+    await createWindow()
+    setupAutoUpdater()
+  } catch (err) {
+    console.error("[Roysc Receipt startup error]", err)
+    dialog.showErrorBox(
+      "Error al iniciar Roysc Receipt",
+      err instanceof Error ? err.stack || err.message : String(err)
+    )
+    app.quit()
+  }
 })
 
 app.on("window-all-closed", () => {

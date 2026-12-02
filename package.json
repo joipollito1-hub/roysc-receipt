@@ -1,6 +1,6 @@
 {
   "name": "roysc-receipt",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Roysc Receipt — Purchases, Trips & Receipts Control",
   "main": "electron/main.js",
@@ -49,11 +49,12 @@
       "next.config.mjs",
       "!node_modules/.cache/**/*"
     ],
+    "afterPack": "scripts/after-pack.js",
     "extraResources": [
       {
         "from": "prisma",
         "to": "app/prisma",
-        "filter": ["**/*", "!*.db", "!*.db-*"]
+        "filter": ["**/*", "!dev.db", "!dev.db-*"]
       },
       {
         "from": ".next/standalone",
