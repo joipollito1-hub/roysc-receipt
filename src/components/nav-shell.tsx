@@ -28,7 +28,7 @@ export function NavShell({ children }: { children: React.ReactNode }) {
   const links = [
     { href: "/", label: webOperatorOnlyStats ? "Estadísticas" : "Dashboard", icon: LayoutDashboard, show: true },
     { href: "/viajes", label: "Viajes y Cuadre", icon: PlaneTakeoff, show: !webOperatorOnlyStats },
-    { href: "/boletas", label: "Galería de Boletas", icon: Images, show: !webOperatorOnlyStats },
+    { href: "/boletas", label: "Boletas y Pedidos", icon: Images, show: !webOperatorOnlyStats },
     { href: "/usuarios", label: "Usuarios", icon: Users, show: isAdmin },
   ].filter((l) => l.show)
 
@@ -85,12 +85,20 @@ export function NavShell({ children }: { children: React.ReactNode }) {
               </button>
             )}
             {!webOperatorOnlyStats && (
-              <Link
-                href="/viajes"
-                className="rounded-xl bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-medium px-3.5 py-2 shadow-sm transition-colors whitespace-nowrap"
-              >
-                + Nuevo viaje
-              </Link>
+              <>
+                <Link
+                  href="/boletas?nueva=1"
+                  className="rounded-xl border border-[#007AFF]/25 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#007AFF] text-xs font-medium px-3.5 py-2 shadow-sm transition-colors whitespace-nowrap"
+                >
+                  + Nueva Boleta
+                </Link>
+                <Link
+                  href="/viajes"
+                  className="rounded-xl bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-medium px-3.5 py-2 shadow-sm transition-colors whitespace-nowrap"
+                >
+                  + Nuevo viaje
+                </Link>
+              </>
             )}
             {session?.user && (
               <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-black/10">

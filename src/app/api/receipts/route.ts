@@ -13,11 +13,14 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const q = (searchParams.get("q") || "").trim().toLowerCase()
   const source = searchParams.get("source") || "ALL"
+  const kind = searchParams.get("kind") || "ALL"
   const from = searchParams.get("from")
   const to = searchParams.get("to")
 
   const where: any = {}
   if (source === "CAJA" || source === "EXTERNO") where.source = source
+  if (kind === "TRIP") where.tripId = { not: null }
+  if (kind === "EXTERNAL") where.tripId = null
   if (from || to) {
     where.date = {}
     if (from) where.date.gte = new Date(`${from}T00:00:00Z`)
